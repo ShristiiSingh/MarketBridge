@@ -162,33 +162,53 @@ const maxTrend = Math.max(1, ...requestTrend.map(d => d.count));
   </div>
 </div>
 
-<div className="trend-section">
-  <h3>Customer request trend</h3>
-  <p className="subtext">Live requests received over the last 7 days.</p>
-
-  <div className="trend-chart">
-    {requestTrend.map((day, index) => (
-      <div className="trend-column" key={index}>
-        <span>{day.count}</span>
-        <div
-          className="trend-bar"
-          style={{
-            height: `${Math.max(5, (day.count / maxTrend) * 100)}%`
-          }}
-        />
-        <small>{day.label}</small>
-      </div>
-    ))}
-  </div>
+<div className="insight-summary">
+  <div><small>REQUEST SIGNALS</small><b>{totalRequests}</b></div>
+  <div><small>PRODUCTS TRACKED</small><b>{all.length}</b></div>
+  <div><small>RECENT CUSTOMER INPUTS</small><b>{requests.length}</b></div>
 </div>
 
-<div className="insight-summary">
-<div><small>REQUEST SIGNALS</small><b>{totalRequests}</b></div><div><small>PRODUCTS TRACKED</small><b>{all.length}</b></div><div><small>RECENT CUSTOMER INPUTS</small><b>{requests.length}</b></div></div><div className="table-wrap"><table><thead><tr><th>PRODUCT</th><th>AREA</th><th>REQUESTS</th><th>STOCK STATUS</th><th>OPPORTUNITY</th><th>RECOMMENDATION</th></tr></thead><tbody>{recommendations.map((x,i)=><tr key={x.id}><td><b>{x.product}</b><small>{x.category}</small></td><td>{x.area}</td><td>
-  <b>{x.count}</b>
-  <small>Sample: {x.sampleCount || 0} · Live: {x.liveCount || 0}</small>
-</td><td><span className={x.available===0?'status out':'status low'}>{x.available===0?'Not stocked':`${x.available} listed`}</span></td><td><span className="score">{Math.max(1,Math.min(99,Math.round((x.count/(x.available+1))*9)))} / 99</span></td>
-<td><b>{x.priority}</b><small>{x.action}</small></td></tr>)}</tbody></table></div><p className="footnote">Opportunity score is an illustrative prioritisation formula for this prototype, not a validated market forecast.</p></section>}
-      {tab==='inventory'&&<section className="workspace"><div className="section-heading"><div><div className="eyebrow">RETAILER WORKSPACE</div><h2>Inventory snapshot</h2><p className="subtext">Adjust the demo stock numbers to see how opportunities change.</p></div><span className="sample-pill">SAMPLE INVENTORY</span></div><div className="inventory-list">{inventory.map(x=><div className="inventory-row" key={x.id}><div><b>{x.product}</b><small>{x.area} · {x.category}</small></div><label>Units available <input type="number" min="0" value={x.available} onChange={e=>updateStock(x.id,e.target.value)}/></label><span className={x.available===0?'status out':'status low'}>{x.available===0?'Restock opportunity':'In stock'}</span></div>)}</div><p className="footnote">Changes are saved in this browser only. This prototype does not yet sync inventory across different users or devices.</p></section>}
+<div className="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>PRODUCT</th>
+        <th>AREA</th>
+        <th>REQUESTS</th>
+        <th>STOCK STATUS</th>
+        <th>OPPORTUNITY</th>
+        <th>RECOMMENDATION</th>
+      </tr>
+    </thead>
+    <tbody>
+      {recommendations.map((x,i)=>(
+        <tr key={x.id}>
+          <td><b>{x.product}</b><small>{x.category}</small></td>
+          <td>{x.area}</td>
+          <td>
+            <b>{x.count}</b>
+            <small>Sample: {x.sampleCount || 0} · Live: {x.liveCount || 0}</small>
+          </td>
+          <td>
+            <span className={x.available===0?'status out':'status low'}>
+              {x.available===0?'Not stocked':`${x.available} listed`}
+            </span>
+          </td>
+          <td>
+            <span className="score">
+              {Math.max(1,Math.min(99,Math.round((x.count/(x.available+1))*9)))} / 99
+            </span>
+          </td>
+          <td><b>{x.priority}</b><small>{x.action}</small></td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<p className="footnote">
+  Opportunity score is an illustrative prioritisation formula for this prototype, not a validated market forecast.
+</p></section>}
       {tab==='customer'&&<section className="request-section"><div className="request-intro"><div className="eyebrow">CUSTOMER REQUESTS</div><h2>Can't find what<br/><em>you're looking for?</em></h2><p>Tell local retailers what you need. Your request helps make neighbourhood shopping more responsive.</p><div className="request-aside"><span>↗</span><p>No account needed for this demo.<br/>Just share the product and area.</p></div></div><form className="request-form" onSubmit={submit}><div className="form-title">Make a product request <span>01 / 04</span></div><label>What product are you looking for?<input required value={form.product} onChange={e=>setForm({...form,product:e.target.value})} placeholder="e.g. Whole wheat pasta"/></label><div className="form-two"><label>Your area<select value={form.area} onChange={e=>setForm({...form,area:e.target.value})}><option>Green Park</option><option>Lake Road</option><option>College Road</option><option>Market Square</option><option>Other / not listed</option></select></label><label>Category<select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}><option>Essentials</option><option>Groceries</option><option>Electronics</option><option>Stationery</option><option>Personal care</option><option>Other</option></select></label></div><label>Any details? <span className="optional">OPTIONAL</span><textarea value={form.note} onChange={e=>setForm({...form,note:e.target.value})} placeholder="Brand, size, price range, or anything helpful..." rows="3"/></label><button className="primary submit" type="submit">Submit product request <span>↗</span></button>{notice&&<p className="success-msg">✓ {notice}</p>}<small className="privacy-note">Prototype notice: requests are stored only in this browser, not sent to a live retailer network.</small></form></section>}
       <footer><a className="brand" href="#home"><span className="brand-mark">M</span><span>marketbridge<span className="brand-dot">.</span></span></a><span>LOCAL DEMAND. SMARTER DECISIONS.</span><span>Prototype · Built for Campus & Industries</span></footer>
     </main>
