@@ -17,7 +17,33 @@ const products = [
 const money = n => `₹${Number(n).toLocaleString('en-IN')}`;
 
 export default function App(){
-const [inventory,setInventory] = useState(()=>{
+
+const [requests, setRequests] = useState(() => {
+  try {
+    const saved = JSON.parse(localStorage.getItem('mb_requests') || '[]');
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+});
+
+const [inventory, setInventory] = useState(() => {
+  try {
+    const saved = JSON.parse(localStorage.getItem('mb_inventory') || 'null');
+    return Array.isArray(saved)
+      ? saved
+          .filter(x => x && typeof x.product === 'string' && typeof x.area === 'string')
+          .map(x => ({
+            ...x,
+            available: Math.max(0, Number(x.available) || 0)
+          }))
+      : seed.map(x => ({ ...x }));
+  } catch {
+    return seed.map(x => ({ ...x }));
+  }
+});
+const [tab,setTab] = useState('overview');
+const [notice,setNotice] = useState('');
   try {
     const saved = JSON.parse(localStorage.getItem('mb_inventory') || 'null');
     return Array.isArray(saved)
@@ -155,7 +181,30 @@ const requestTrend = useMemo(() => {
 const maxTrend = Math.max(1, ...requestTrend.map(d => d.count));
 
 
-  const submit = e => {
+  
+const submit = e => {
+  e.preventDefault();
+
+  const product = form.product.trim();
+
+  if (!product || product.length > 100) {
+    setNotice('Please enter a product name under 100 characters.');
+    return;
+  }
+
+  setRequests(old => [{
+    ...form,
+    product,
+    note: form.note.trim().slice(0, 300),
+    createdAt: new Date().toISOString()
+  }, ...old]);
+
+  setForm({ ...form, product: '', note: '' });
+  setNotice('Request added! It will appear in the demand insights on this browser.');
+
+  setTimeout(() => setNotice(''), 4000);
+};
+const updateStock=(id,value)=>setInventory(old=>old.map(x=>x.id===id?{...x,available:Math.max(0,Number(value)||0)}:x));
   e.preventDefault();
 
   const product = form.product.trim();
