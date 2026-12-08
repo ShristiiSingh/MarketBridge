@@ -1,77 +1,255 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import FlexCarousel from './components/FlexCarousel.jsx';
 
-const seed = [
-  {id:1, product:'Baby food', area:'Green Park', count:28, available:4, price:'₹180–₹240', category:'Essentials'},
-  {id:2, product:'Organic rice', area:'Lake Road', count:19, available:2, price:'₹90–₹130/kg', category:'Groceries'},
-  {id:3, product:'AA batteries', area:'Green Park', count:12, available:1, price:'₹35–₹60', category:'Electronics'},
-  {id:4, product:'Engineering notebooks', area:'College Road', count:8, available:3, price:'₹45–₹75', category:'Stationery'},
-  {id:5, product:'Pet food', area:'Lake Road', count:7, available:0, price:'₹120–₹300', category:'Essentials'},
-];
-const products = [
-  {src:'https://images.unsplash.com/photo-1585238342024-78d387f4a707?w=1200&q=80&auto=format&fit=max',alt:'Grocery essentials arranged neatly',title:'Everyday essentials',subtitle:'Know what your neighbourhood needs'},
-  {src:'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=1200&q=80&auto=format&fit=max',alt:'A bowl of rice',title:'Smarter grocery stocking',subtitle:'Spot demand before shelves run empty'},
-  {src:'https://images.unsplash.com/photo-1532619675605-1ede6c2ed2b0?w=1200&q=80&auto=format&fit=max',alt:'Stationery and notebooks',title:'Local stationery demand',subtitle:'Make better decisions with local signals'},
-  {src:'https://images.unsplash.com/photo-1589924691995-400dc9ecc119?w=1200&q=80&auto=format&fit=max',alt:'Pet food in a bowl',title:'Niche products matter',subtitle:'Discover needs large stores may overlook'}
-];
-const money = n => `₹${Number(n).toLocaleString('en-IN')}`;
+import React, { useEffect, useState } from "react";
 
-export default function App(){
-  const [requests,setRequests] = useState(()=>{try{return JSON.parse(localStorage.getItem('mb_requests'))||[]}catch{return []}});
-  const [inventory,setInventory] = useState(()=>{try{return JSON.parse(localStorage.getItem('mb_inventory'))||seed.map(x=>({...x}))}catch{return seed.map(x=>({...x}))}});
-  const [tab,setTab] = useState('overview');
-  const [notice,setNotice] = useState('');
-  const [form,setForm] = useState({product:'',area:'Green Park',category:'Essentials',note:''});
-  useEffect(()=>localStorage.setItem('mb_requests',JSON.stringify(requests)),[requests]);
-  useEffect(()=>localStorage.setItem('mb_inventory',JSON.stringify(inventory)),[inventory]);
-  const all = useMemo(()=>{
-    // Start from editable inventory so stock changes are reflected everywhere.
-    const grouped = inventory.map(item=>({...item, count:0, live:false}));
-    // Include the illustrative sample demand signals.
-    seed.forEach(sample=>{
-      const stock = inventory.find(x=>x.product.toLowerCase()===sample.product.toLowerCase() && x.area===sample.area);
-      const existing = grouped.find(x=>x.product.toLowerCase()===sample.product.toLowerCase() && x.area===sample.area);
-      const record = existing || {...sample, available:stock?.available ?? 0};
-      record.count += sample.count;
-      record.available = stock?.available ?? record.available ?? 0;
-      if (!existing) grouped.push(record);
-    });
-    // Add every submitted request to its product + area demand signal.
-    requests.forEach(r=>{
-      const existing = grouped.find(x=>x.product.toLowerCase()===r.product.toLowerCase() && x.area===r.area);
-      if (existing) {
-        existing.count += 1;
-        existing.live = true;
-        existing.category = r.category || existing.category;
-      } else {
-        grouped.push({
-          id:`request-${r.createdAt || `${r.product}-${r.area}`}`,
-          product:r.product, area:r.area, count:1, available:0,
-          category:r.category || 'Other', live:true
-        });
-      }
-    });
-    return grouped.filter(x=>x.count>0);
-  },[requests,inventory]);
-  const totalRequests = 74 + requests.length;
-  const unmet = all.reduce((n,x)=>n+(x.available===0?x.count:Math.max(0,x.count-x.available)),0);
-  const opportunities = [...all].sort((a,b)=>(b.count-(b.available||0))-(a.count-(a.available||0)));
-  const submit = e=>{e.preventDefault(); if(!form.product.trim())return; setRequests(old=>[{...form,product:form.product.trim(),createdAt:new Date().toISOString()},...old]);setForm({...form,product:'',note:''});setNotice('Request added! It will appear in the demand insights on this browser.');setTimeout(()=>setNotice(''),4000)};
-  const updateStock=(id,value)=>setInventory(old=>old.map(x=>x.id===id?{...x,available:Math.max(0,Number(value)||0)}:x));
-  const nav=[['overview','Overview'],['demand','Demand insights'],['inventory','Inventory'],['customer','Request a product']];
-  return <div className="app-shell">
-    <header className="topbar"><a className="brand" href="#home"><span className="brand-mark">M</span><span>marketbridge<span className="brand-dot">.</span></span></a><nav>{nav.map(([id,label])=><button key={id} className={tab===id?'nav-link active':'nav-link'} onClick={()=>setTab(id)}>{label}</button>)}</nav><button className="top-cta" onClick={()=>setTab('customer')}>Request a product <span>↗</span></button></header>
-    <main id="home">
-      <section className="hero"><div className="hero-copy"><div className="eyebrow"><span className="pulse"></span> LOCAL RETAIL, MADE INTELLIGENT</div><h1>Stock what people<br/><em>actually want.</em></h1><p className="hero-text">MarketBridge helps neighbourhood retailers discover what customers are looking for, what they cannot find, and what to stock next.</p><div className="hero-actions"><button className="primary" onClick={()=>setTab('demand')}>Explore demand insights <span>↗</span></button><button className="text-button" onClick={()=>setTab('customer')}>I'm looking for a product <span>→</span></button></div><div className="hero-proof"><div className="proof-avatars"><i>R</i><i>S</i><i>K</i></div><span>Built around real neighbourhood needs</span></div></div><div className="hero-visual"><div className="visual-tag">THE LOCAL DEMAND LOOP <span>01 — 04</span></div><div className="carousel-frame"><FlexCarousel items={products} cardHeight={0.66} gap={18} radius={18} fit="portrait" intro="rise" captions={true} autoplay={true} interval={5}/></div><div className="floating-note"><span className="note-icon">↗</span><div><b>Demand signals</b><small>Turn requests into decisions</small></div></div><div className="visual-foot"><span>INSIGHT THAT STARTS LOCALLY</span><span>SCROLL TO EXPLORE ↓</span></div></div></section>
-      {tab==='overview'&&<>
-        <section className="metrics"><div><span className="metric-label">DEMO CUSTOMER REQUESTS</span><strong>{totalRequests}</strong><small>Sample signals + requests submitted here</small></div><div><span className="metric-label">UNMET DEMAND SIGNALS</span><strong>{unmet}</strong><small>Calculated using the current stock snapshot</small></div><div><span className="metric-label">PRODUCT OPPORTUNITIES</span><strong>{all.length}</strong><small>Products with demand signals</small></div><div className="metric-callout"><span>THE OPPORTUNITY</span><p>Less guesswork.<br/><b>More relevant stock.</b></p></div></section>
-        <section className="section-block"><div className="section-heading"><div><div className="eyebrow">A CLEARER VIEW OF YOUR MARKET</div><h2>Demand worth paying attention to.</h2></div><button className="inline-link" onClick={()=>setTab('demand')}>View all insights ↗</button></div><div className="opportunity-grid">{opportunities.slice(0,3).map((x,i)=><article className="opportunity-card" key={x.id}><div className="card-top"><span>0{i+1} / OPPORTUNITY</span><span className="trend">↗</span></div><h3>{x.product}</h3><p>{x.area} · {x.category}</p><div className="demand-bar"><span style={{width:`${Math.min(100,x.count*3)}%`}}/></div><div className="card-bottom"><b>{x.count} demand signals</b><span>{x.available===0?'Not stocked':`${x.available} in stock`}</span></div></article>)}</div></section>
-        <section className="how-section"><div><div className="eyebrow">HOW MARKETBRIDGE WORKS</div><h2>Small signals.<br/><em>Smarter stocking.</em></h2><p>Customers tell us what they cannot find. Retailers see the patterns and decide what to stock next.</p></div><div className="steps"><div><b>01</b><span><strong>Customers request</strong><small>Share products you cannot find nearby.</small></span></div><div><b>02</b><span><strong>Demand becomes visible</strong><small>Requests are grouped by product and area.</small></span></div><div><b>03</b><span><strong>Retailers act</strong><small>Use the insights to guide stocking decisions.</small></span></div></div></section>
-      </>}
-      {tab==='demand'&&<section className="workspace"><div className="section-heading"><div><div className="eyebrow">RETAILER WORKSPACE</div><h2>Demand insights</h2><p className="subtext">A sample view of products customers may be struggling to find.</p></div><span className="sample-pill">SAMPLE DEMAND + YOUR REQUESTS</span></div><div className="insight-summary"><div><small>REQUEST SIGNALS</small><b>{totalRequests}</b></div><div><small>PRODUCTS TRACKED</small><b>{all.length}</b></div><div><small>RECENT CUSTOMER INPUTS</small><b>{requests.length}</b></div></div><div className="table-wrap"><table><thead><tr><th>PRODUCT</th><th>AREA</th><th>REQUESTS</th><th>STOCK STATUS</th><th>OPPORTUNITY</th></tr></thead><tbody>{opportunities.map((x,i)=><tr key={x.id}><td><b>{x.product}</b><small>{x.category}</small></td><td>{x.area}</td><td><b>{x.count}</b></td><td><span className={x.available===0?'status out':'status low'}>{x.available===0?'Not stocked':`${x.available} listed`}</span></td><td><span className="score">{Math.max(1,Math.min(99,Math.round((x.count/(x.available+1))*9)))} / 99</span></td></tr>)}</tbody></table></div><p className="footnote">Opportunity score is an illustrative prioritisation formula for this prototype, not a validated market forecast.</p></section>}
-      {tab==='inventory'&&<section className="workspace"><div className="section-heading"><div><div className="eyebrow">RETAILER WORKSPACE</div><h2>Inventory snapshot</h2><p className="subtext">Adjust the demo stock numbers to see how opportunities change.</p></div><span className="sample-pill">SAMPLE INVENTORY</span></div><div className="inventory-list">{inventory.map(x=><div className="inventory-row" key={x.id}><div><b>{x.product}</b><small>{x.area} · {x.category}</small></div><label>Units available <input type="number" min="0" value={x.available} onChange={e=>updateStock(x.id,e.target.value)}/></label><span className={x.available===0?'status out':'status low'}>{x.available===0?'Restock opportunity':'In stock'}</span></div>)}</div><p className="footnote">Changes are saved in this browser only. This prototype does not yet sync inventory across different users or devices.</p></section>}
-      {tab==='customer'&&<section className="request-section"><div className="request-intro"><div className="eyebrow">CUSTOMER REQUESTS</div><h2>Can't find what<br/><em>you're looking for?</em></h2><p>Tell local retailers what you need. Your request helps make neighbourhood shopping more responsive.</p><div className="request-aside"><span>↗</span><p>No account needed for this demo.<br/>Just share the product and area.</p></div></div><form className="request-form" onSubmit={submit}><div className="form-title">Make a product request <span>01 / 04</span></div><label>What product are you looking for?<input required value={form.product} onChange={e=>setForm({...form,product:e.target.value})} placeholder="e.g. Whole wheat pasta"/></label><div className="form-two"><label>Your area<select value={form.area} onChange={e=>setForm({...form,area:e.target.value})}><option>Green Park</option><option>Lake Road</option><option>College Road</option><option>Market Square</option><option>Other / not listed</option></select></label><label>Category<select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}><option>Essentials</option><option>Groceries</option><option>Electronics</option><option>Stationery</option><option>Personal care</option><option>Other</option></select></label></div><label>Any details? <span className="optional">OPTIONAL</span><textarea value={form.note} onChange={e=>setForm({...form,note:e.target.value})} placeholder="Brand, size, price range, or anything helpful..." rows="3"/></label><button className="primary submit" type="submit">Submit product request <span>↗</span></button>{notice&&<p className="success-msg">✓ {notice}</p>}<small className="privacy-note">Prototype notice: requests are stored only in this browser, not sent to a live retailer network.</small></form></section>}
-      <footer><a className="brand" href="#home"><span className="brand-mark">M</span><span>marketbridge<span className="brand-dot">.</span></span></a><span>LOCAL DEMAND. SMARTER DECISIONS.</span><span>Prototype · Built for Campus & Industries</span></footer>
-    </main>
-  </div>
+const initialData = [];
+
+export default function App() {
+  const [records, setRecords] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("marketbridge-data")) || initialData;
+    } catch {
+      return initialData;
+    }
+  });
+
+  const [role, setRole] = useState("customer");
+  const [product, setProduct] = useState("");
+  const [quantity, setQuantity] = useState("");
+  const [destination, setDestination] = useState("");
+
+  useEffect(() => {
+    localStorage.setItem("marketbridge-data", JSON.stringify(records));
+  }, [records]);
+
+  function addRecord(e) {
+    e.preventDefault();
+
+    if (!product.trim() || Number(quantity) <= 0) {
+      alert("Enter a product and a valid quantity.");
+      return;
+    }
+
+    if (role === "customer" && !destination.trim()) {
+      alert("Please enter a destination.");
+      return;
+    }
+
+    setRecords([
+      ...records,
+      {
+        id: Date.now(),
+        product: product.trim(),
+        quantity: Number(quantity),
+        destination: role === "customer" ? destination.trim() : "All locations",
+        type: role,
+      },
+    ]);
+
+    setProduct("");
+    setQuantity("");
+    setDestination("");
+  }
+
+  const products = [...new Set(records.map(
+    item => item.product.toLowerCase()
+  ))];
+
+  const summary = products.map(name => {
+    const demand = records
+      .filter(item => item.product.toLowerCase() === name && item.type === "customer")
+      .reduce((sum, item) => sum + item.quantity, 0);
+
+    const stock = records
+      .filter(item => item.product.toLowerCase() === name && item.type === "retailer")
+      .reduce((sum, item) => sum + item.quantity, 0);
+
+    return {
+      name,
+      demand,
+      stock,
+      shortage: Math.max(0, demand - stock),
+    };
+  });
+
+  const totalDemand = summary.reduce((sum, item) => sum + item.demand, 0);
+  const totalStock = summary.reduce((sum, item) => sum + item.stock, 0);
+  const totalShortage = summary.reduce((sum, item) => sum + item.shortage, 0);
+
+  return (
+    <div className="app">
+      <style>{`
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: Arial, sans-serif; background: #f3f6fb; }
+        .app { min-height: 100vh; color: #172033; }
+        header { background: #102b50; color: white; padding: 24px 7%; }
+        header h1 { margin: 0; font-size: 28px; }
+        header p { margin: 8px 0 0; color: #c5d5e9; }
+        main { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+        .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
+        button { cursor: pointer; border: 0; border-radius: 8px; padding: 12px 18px; font-weight: bold; }
+        .tab { background: white; color: #17375e; }
+        .tab.active { background: #1765c1; color: white; }
+        .cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 15px; margin-bottom: 22px; }
+        .card, .panel { background: white; padding: 22px; border-radius: 13px; box-shadow: 0 3px 15px #152b4610; }
+        .card p { color: #68778d; margin: 0 0 10px; }
+        .card h2 { margin: 0; font-size: 28px; color: #1765c1; }
+        .panel { margin-bottom: 22px; }
+        .panel h2 { margin-top: 0; }
+        form { display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 13px; align-items: end; }
+        label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 7px; }
+        input { width: 100%; padding: 12px; border: 1px solid #d5deea; border-radius: 7px; font-size: 15px; }
+        .submit { background: #1765c1; color: white; width: 100%; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 13px 10px; border-bottom: 1px solid #e8edf3; }
+        th { color: #65748a; font-size: 13px; }
+        .warning { color: #c15b16; font-weight: bold; }
+        .good { color: #13834b; font-weight: bold; }
+        .muted { color: #718096; font-size: 14px; }
+        .record { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid #edf0f5; }
+        .reset { background: #fff0f0; color: #b42318; }
+        footer { text-align: center; color: #718096; padding: 25px; font-size: 13px; }
+        @media(max-width:600px) { header { padding: 22px; } main { padding: 0 12px; } th,td { padding: 9px 5px; font-size: 12px; } }
+      `}</style>
+
+      <header>
+        <h1>MarketBridge</h1>
+        <p>Connecting customer demand with retailer supply</p>
+      </header>
+
+      <main>
+        <div className="tabs">
+          <button className={`tab ${role === "customer" ? "active" : ""}`}
+            onClick={() => setRole("customer")}>
+            Customer
+          </button>
+          <button className={`tab ${role === "retailer" ? "active" : ""}`}
+            onClick={() => setRole("retailer")}>
+            Retailer
+          </button>
+          <button className={`tab ${role === "dashboard" ? "active" : ""}`}
+            onClick={() => setRole("dashboard")}>
+            Dashboard
+          </button>
+        </div>
+
+        {role !== "dashboard" && (
+          <section className="panel">
+            <h2>{role === "customer" ? "Submit Product Demand" : "Update Available Stock"}</h2>
+            <p className="muted">
+              {role === "customer"
+                ? "Tell retailers which products and quantities customers need."
+                : "Enter the quantity of products currently available."}
+            </p>
+
+            <form onSubmit={addRecord}>
+              <div>
+                <label>Product name</label>
+                <input value={product} onChange={e => setProduct(e.target.value)}
+                  placeholder="e.g. Rice" required />
+              </div>
+
+              <div>
+                <label>Quantity (units)</label>
+                <input type="number" min="1" value={quantity}
+                  onChange={e => setQuantity(e.target.value)}
+                  placeholder="Enter quantity" required />
+              </div>
+
+              {role === "customer" && (
+                <div>
+                  <label>Destination</label>
+                  <input value={destination}
+                    onChange={e => setDestination(e.target.value)}
+                    placeholder="e.g. Pune" required />
+                </div>
+              )}
+
+              <button className="submit" type="submit">
+                {role === "customer" ? "Submit Demand" : "Update Stock"}
+              </button>
+            </form>
+          </section>
+        )}
+
+        <div className="cards">
+          <div className="card">
+            <p>Total Customer Demand</p>
+            <h2>{totalDemand}</h2>
+          </div>
+          <div className="card">
+            <p>Total Retailer Stock</p>
+            <h2>{totalStock}</h2>
+          </div>
+          <div className="card">
+            <p>Additional Stock Needed</p>
+            <h2>{totalShortage}</h2>
+          </div>
+        </div>
+
+        <section className="panel">
+          <h2>Smart Stock Recommendations</h2>
+          <p className="muted">Demand is compared with available retailer stock.</p>
+
+          {summary.length === 0 ? (
+            <p className="muted">No data yet. Submit customer demand or retailer stock to begin.</p>
+          ) : (
+            <div style={{overflowX: "auto"}}>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>Demand</th>
+                    <th>Available stock</th>
+                    <th>Additional stock needed</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {summary.map(item => (
+                    <tr key={item.name}>
+                      <td>{item.name}</td>
+                      <td>{item.demand}</td>
+                      <td>{item.stock}</td>
+                      <td className={item.shortage > 0 ? "warning" : "good"}>
+                        {item.shortage > 0
+                          ? `Order ${item.shortage} more`
+                          : "Stock sufficient"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+
+        <section className="panel">
+          <h2>Recent Submissions</h2>
+          {records.length === 0 ? (
+            <p className="muted">No submissions yet.</p>
+          ) : (
+            [...records].reverse().map(item => (
+              <div className="record" key={item.id}>
+                <div>
+                  <strong>{item.product}</strong>
+                  <div className="muted">
+                    {item.type === "customer" ? "Customer demand" : "Retailer stock"}
+                    {item.type === "customer" && ` · ${item.destination}`}
+                  </div>
+                </div>
+                <strong>{item.quantity} units</strong>
+              </div>
+            ))
+          )}
+        </section>
+
+        <button className="reset" onClick={() => {
+          if (window.confirm("Delete all demo submissions?")) setRecords([]);
+        }}>
+          Reset Demo Data
+        </button>
+      </main>
+
+      <footer>MarketBridge · Smarter Demand and Supply Management</footer>
+    </div>
+  );
 }
