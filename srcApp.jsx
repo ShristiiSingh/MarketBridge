@@ -145,7 +145,45 @@ const maxTrend = Math.max(1, ...requestTrend.map(d => d.count));
         <section className="section-block"><div className="section-heading"><div><div className="eyebrow">A CLEARER VIEW OF YOUR MARKET</div><h2>Demand worth paying attention to.</h2></div><button className="inline-link" onClick={()=>setTab('demand')}>View all insights ↗</button></div><div className="opportunity-grid">{opportunities.slice(0,3).map((x,i)=><article className="opportunity-card" key={x.id}><div className="card-top"><span>0{i+1} / OPPORTUNITY</span><span className="trend">↗</span></div><h3>{x.product}</h3><p>{x.area} · {x.category}</p><div className="demand-bar"><span style={{width:`${Math.min(100,x.count*3)}%`}}/></div><div className="card-bottom"><b>{x.count} demand signals</b><span>{x.available===0?'Not stocked':`${x.available} in stock`}</span></div></article>)}</div></section>
         <section className="how-section"><div><div className="eyebrow">HOW MARKETBRIDGE WORKS</div><h2>Small signals.<br/><em>Smarter stocking.</em></h2><p>Customers tell us what they cannot find. Retailers see the patterns and decide what to stock next.</p></div><div className="steps"><div><b>01</b><span><strong>Customers request</strong><small>Share products you cannot find nearby.</small></span></div><div><b>02</b><span><strong>Demand becomes visible</strong><small>Requests are grouped by product and area.</small></span></div><div><b>03</b><span><strong>Retailers act</strong><small>Use the insights to guide stocking decisions.</small></span></div></div></section>
       </>}
-      {tab==='demand'&&<section className="workspace"><div className="section-heading"><div><div className="eyebrow">RETAILER WORKSPACE</div><h2>Demand insights</h2><p className="subtext">A sample view of products customers may be struggling to find.</p></div><span className="sample-pill">SAMPLE DEMAND + YOUR REQUESTS</span></div><div className="insight-summary"><div><small>REQUEST SIGNALS</small><b>{totalRequests}</b></div><div><small>PRODUCTS TRACKED</small><b>{all.length}</b></div><div><small>RECENT CUSTOMER INPUTS</small><b>{requests.length}</b></div></div><div className="table-wrap"><table><thead><tr><th>PRODUCT</th><th>AREA</th><th>REQUESTS</th><th>STOCK STATUS</th><th>OPPORTUNITY</th><th>RECOMMENDATION</th></tr></thead><tbody>{recommendations.map((x,i)=><tr key={x.id}><td><b>{x.product}</b><small>{x.category}</small></td><td>{x.area}</td><td>
+      
+{tab==='demand'&&<section className="workspace"><div className="section-heading"><div><div className="eyebrow">RETAILER WORKSPACE</div><h2>Demand insights</h2><p className="subtext">A sample view of products customers may be struggling to find.</p></div><span className="sample-pill">SAMPLE DEMAND + YOUR REQUESTS</span></div>
+
+<div className="trend-section">
+  <h3>Customer request trend</h3>
+  <p className="subtext">Live requests received over the last 7 days.</p>
+  <div className="trend-chart">
+    {requestTrend.map((day, index) => (
+      <div className="trend-column" key={index}>
+        <span>{day.count}</span>
+        <div className="trend-bar" style={{height: `${Math.max(5, (day.count / maxTrend) * 100)}%`}} />
+        <small>{day.label}</small>
+      </div>
+    ))}
+  </div>
+</div>
+
+<div className="trend-section">
+  <h3>Customer request trend</h3>
+  <p className="subtext">Live requests received over the last 7 days.</p>
+
+  <div className="trend-chart">
+    {requestTrend.map((day, index) => (
+      <div className="trend-column" key={index}>
+        <span>{day.count}</span>
+        <div
+          className="trend-bar"
+          style={{
+            height: `${Math.max(5, (day.count / maxTrend) * 100)}%`
+          }}
+        />
+        <small>{day.label}</small>
+      </div>
+    ))}
+  </div>
+</div>
+
+<div className="insight-summary">
+<div><small>REQUEST SIGNALS</small><b>{totalRequests}</b></div><div><small>PRODUCTS TRACKED</small><b>{all.length}</b></div><div><small>RECENT CUSTOMER INPUTS</small><b>{requests.length}</b></div></div><div className="table-wrap"><table><thead><tr><th>PRODUCT</th><th>AREA</th><th>REQUESTS</th><th>STOCK STATUS</th><th>OPPORTUNITY</th><th>RECOMMENDATION</th></tr></thead><tbody>{recommendations.map((x,i)=><tr key={x.id}><td><b>{x.product}</b><small>{x.category}</small></td><td>{x.area}</td><td>
   <b>{x.count}</b>
   <small>Sample: {x.sampleCount || 0} · Live: {x.liveCount || 0}</small>
 </td><td><span className={x.available===0?'status out':'status low'}>{x.available===0?'Not stocked':`${x.available} listed`}</span></td><td><span className="score">{Math.max(1,Math.min(99,Math.round((x.count/(x.available+1))*9)))} / 99</span></td>
