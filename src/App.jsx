@@ -191,7 +191,7 @@ const maxTrend = Math.max(1, ...requestTrend.map(d => d.count));
       {label}
     </button>
   ))}
-</nav><button className="top-cta" onClick={()=>setTab('customer')}>Request a product <span>↗</span></button></header>
+</nav><button type="button" className="top-cta" onClick={()=>setTab('customer')}>Request a product <span>↗</span></button></header>
     <main id="home">
       <section className="hero"><div className="hero-copy"><div className="eyebrow"><span className="pulse"></span> LOCAL RETAIL, MADE INTELLIGENT</div><h1>Stock what people<br/><em>actually want.</em></h1><p className="hero-text">MarketBridge helps neighbourhood retailers discover what customers are looking for, what they cannot find, and what to stock next.</p><div className="hero-actions"><button className="primary" onClick={()=>setTab('demand')}>Explore demand insights <span>↗</span></button><button className="text-button" onClick={()=>setTab('customer')}>I'm looking for a product <span>→</span></button></div><div className="hero-proof"><div className="proof-avatars"><i>R</i><i>S</i><i>K</i></div><span>Built around real neighbourhood needs</span></div></div><div className="hero-visual"><div className="visual-tag">THE LOCAL DEMAND LOOP <span>01 — 04</span></div><div className="carousel-frame"><FlexCarousel items={products} cardHeight={0.66} gap={18} radius={18} fit="portrait" intro="rise" captions={true} autoplay={true} interval={5}/></div><div className="floating-note"><span className="note-icon">↗</span><div><b>Demand signals</b><small>Turn requests into decisions</small></div></div><div className="visual-foot"><span>INSIGHT THAT STARTS LOCALLY</span><span>SCROLL TO EXPLORE ↓</span></div></div></section>
       {tab==='overview'&&<>
