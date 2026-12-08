@@ -45,4 +45,32 @@
 .trend-column small {
   font-size: 12px;
 }
+/* Accessibility: visible keyboard focus */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #b77748;
+  outline-offset: 3px;
+}
+/* Mobile-friendly demand table */
+.table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
 
+.table-wrap table {
+  min-width: 750px;
+}
+/* Better form usability */
+.request-form input,
+.request-form select,
+.request-form textarea {
+  min-height: 44px;
+}
+
+.request-form textarea {
+  resize: vertical;
+}
