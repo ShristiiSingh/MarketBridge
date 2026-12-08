@@ -103,6 +103,36 @@ const recommendations = opportunities.map(x => {
   };
 });
 
+  
+const requestTrend = useMemo(() => {
+  const days = [];
+
+  for (let i = 6; i >= 0; i--) {
+    const date = new Date();
+    date.setDate(date.getDate() - i);
+
+    const key = date.toLocaleDateString('en-CA');
+
+    const count = requests.filter(r => {
+      if (!r.createdAt) return false;
+      return new Date(r.createdAt).toLocaleDateString('en-CA') === key;
+    }).length;
+
+    days.push({
+      label: date.toLocaleDateString('en-IN', {
+        day: 'numeric',
+        month: 'short'
+      }),
+      count
+    });
+  }
+
+  return days;
+}, [requests]);
+
+const maxTrend = Math.max(1, ...requestTrend.map(d => d.count));
+
+
   const submit = e=>{e.preventDefault(); if(!form.product.trim())return; setRequests(old=>[{...form,product:form.product.trim(),createdAt:new Date().toISOString()},...old]);setForm({...form,product:'',note:''});setNotice('Request added! It will appear in the demand insights on this browser.');setTimeout(()=>setNotice(''),4000)};
   const updateStock=(id,value)=>setInventory(old=>old.map(x=>x.id===id?{...x,available:Math.max(0,Number(value)||0)}:x));
   const nav=[['overview','Overview'],['demand','Demand insights'],['inventory','Inventory'],['customer','Request a product']];
