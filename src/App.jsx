@@ -163,11 +163,11 @@ const maxTrend = Math.max(1, ...requestTrend.map(d => d.count));
 <div className="trend-section">
   <h3>Customer request trend</h3>
   <p className="subtext">Live requests received over the last 7 days.</p>
-  <div className="trend-chart">
+  <div className="trend-chart" role="img" aria-label="Customer requests received over the last seven days">
     {requestTrend.map((day, index) => (
       <div className="trend-column" key={index}>
         <span>{day.count}</span>
-        <div className="trend-bar" style={{height: `${Math.max(5, (day.count / maxTrend) * 100)}%`}} />
+        <div className="trend-bar" aria-hidden="true" style={{height: `${Math.max(5, (day.count / maxTrend) * 100)}%`}} />
         <small>{day.label}</small>
       </div>
     ))}
