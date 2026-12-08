@@ -26,13 +26,25 @@ export default function App(){
   useEffect(()=>localStorage.setItem('mb_inventory',JSON.stringify(inventory)),[inventory]);
   const all = useMemo(()=>{
     // Start from editable inventory so stock changes are reflected everywhere.
-    const grouped = inventory.map(item=>({...item, count:0, live:false}));
+   const grouped = inventory.map(item=>({
+  ...item,
+  count:0,
+  liveCount:0,
+  sampleCount:0,
+  live:false
+}));
     // Include the illustrative sample demand signals.
     seed.forEach(sample=>{
       const stock = inventory.find(x=>x.product.toLowerCase()===sample.product.toLowerCase() && x.area===sample.area);
       const existing = grouped.find(x=>x.product.toLowerCase()===sample.product.toLowerCase() && x.area===sample.area);
-      const record = existing || {...sample, available:stock?.available ?? 0};
-      record.count += sample.count;
+     const record = existing || {
+  ...sample,
+  sampleCount:0,
+  liveCount:0,
+  available:stock?.available ?? 0
+};
+     record.count += sample.count;
+record.sampleCount += sample.count;
       record.available = stock?.available ?? record.available ?? 0;
       if (!existing) grouped.push(record);
     });
@@ -40,15 +52,22 @@ export default function App(){
     requests.forEach(r=>{
       const existing = grouped.find(x=>x.product.toLowerCase()===r.product.toLowerCase() && x.area===r.area);
       if (existing) {
-        existing.count += 1;
+       existing.count += 1;
+existing.liveCount += 1;
         existing.live = true;
         existing.category = r.category || existing.category;
       } else {
         grouped.push({
-          id:`request-${r.createdAt || `${r.product}-${r.area}`}`,
-          product:r.product, area:r.area, count:1, available:0,
-          category:r.category || 'Other', live:true
-        });
+  id:`request-${r.createdAt || `${r.product}-${r.area}`}`,
+  product:r.product,
+  area:r.area,
+  count:1,
+  sampleCount:0,
+  liveCount:1,
+  available:0,
+  category:r.category || 'Other',
+  live:true
+});
       }
     });
     return grouped.filter(x=>x.count>0);
