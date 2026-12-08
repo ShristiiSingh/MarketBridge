@@ -56,6 +56,34 @@ export default function App(){
   const totalRequests = 74 + requests.length;
   const unmet = all.reduce((n,x)=>n+(x.available===0?x.count:Math.max(0,x.count-x.available)),0);
   const opportunities = [...all].sort((a,b)=>(b.count-(b.available||0))-(a.count-(a.available||0)));
+  
+const recommendations = opportunities.map(x => {
+  const demand = x.count;
+  const stock = x.available || 0;
+  const gap = Math.max(0, demand - stock);
+
+  let priority = 'Low';
+  let action = 'Monitor demand';
+
+  if (demand > 0 && stock === 0) {
+    priority = 'High';
+    action = 'Consider stocking this product';
+  } else if (gap >= 10) {
+    priority = 'High';
+    action = 'Increase available stock';
+  } else if (gap > 0) {
+    priority = 'Medium';
+    action = 'Review stock levels';
+  }
+
+  return {
+    ...x,
+    gap,
+    priority,
+    action
+  };
+});
+
   const submit = e=>{e.preventDefault(); if(!form.product.trim())return; setRequests(old=>[{...form,product:form.product.trim(),createdAt:new Date().toISOString()},...old]);setForm({...form,product:'',note:''});setNotice('Request added! It will appear in the demand insights on this browser.');setTimeout(()=>setNotice(''),4000)};
   const updateStock=(id,value)=>setInventory(old=>old.map(x=>x.id===id?{...x,available:Math.max(0,Number(value)||0)}:x));
   const nav=[['overview','Overview'],['demand','Demand insights'],['inventory','Inventory'],['customer','Request a product']];
